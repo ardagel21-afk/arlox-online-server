@@ -16,6 +16,15 @@ function generateRoomCode(existingRooms) {
       return code;
     }
   }
+  if (ROOM_CODE_ALPHABET === '0123456789' && ROOM_CODE_LENGTH === 4) {
+    const start = crypto.randomInt(0, 10000);
+    for (let offset = 0; offset < 10000; offset++) {
+      const code = ((start + offset) % 10000).toString().padStart(4, '0');
+      if (!existingRooms.has(code)) {
+        return code;
+      }
+    }
+  }
   throw new Error('Failed to generate unique room code.');
 }
 

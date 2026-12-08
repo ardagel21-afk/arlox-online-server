@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startTestServer, connectClient, closeClient, httpGetJson } = require('./helpers');
+const { generateRoomCode } = require('../src/core/room-manager');
 
 test('1. Sunucu basariyla basliyor, /health donuyor ve temiz kapaniyor', async () => {
   const { srv, httpUrl } = await startTestServer();
@@ -29,7 +30,7 @@ test('1. Sunucu basariyla basliyor, /health donuyor ve temiz kapaniyor', async (
   }
 });
 
-test('2. Oda olusturma ve 6 karakterli Base32 oda kodu uretimi', async () => {
+test('2. Oda olusturma ve 4 rakamli oda kodu uretimi', async () => {
   const { srv, url } = await startTestServer();
   const host = await connectClient(url);
   try {
@@ -38,8 +39,8 @@ test('2. Oda olusturma ve 6 karakterli Base32 oda kodu uretimi', async () => {
     assert.equal(msg.type, 'room:created');
     assert.equal(msg.payload.role, 'host');
     assert.equal(msg.payload.playerId, 'p1');
-    assert.equal(msg.payload.roomCode.length, 6);
-    assert.match(msg.payload.roomCode, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
+    assert.equal(msg.payload.roomCode.length, 4);
+    assert.match(msg.payload.roomCode, /^\d{4}$/);
     assert.ok(typeof msg.payload.reconnectToken === 'string' && msg.payload.reconnectToken.length >= 16);
   } finally {
     await closeClient(host);
@@ -80,12 +81,12 @@ test('4. Gecersiz veya bulunamayan oda kodu reddediliyor', async () => {
   const { srv, url } = await startTestServer();
   const client = await connectClient(url);
   try {
-    client.sendPacket('room:join', { roomCode: '00OI' });
+    client.sendPacket('room:join', { roomCode: '12AB' });
     const err1 = await client.nextMessage();
     assert.equal(err1.type, 'error');
     assert.equal(err1.payload.code, 'INVALID_ROOM_CODE');
 
-    client.sendPacket('room:join', { roomCode: 'ABCDEF' });
+    client.sendPacket('room:join', { roomCode: '9999' });
     const err2 = await client.nextMessage();
     assert.equal(err2.type, 'error');
     assert.equal(err2.payload.code, 'ROOM_NOT_FOUND');
@@ -177,4 +178,14 @@ test('7. Bosta kalan odalar TTL ile temizleniyor', async () => {
     await closeClient(host);
     await srv.close();
   }
+});
+
+test('8. 4 rakamli oda kodu cakismasinda benzersiz kod uretiliyor', () => {
+  const occupied = new Map();
+  for (let i = 0; i < 9998; i++) {
+    occupied.set(String(i).padStart(4, '0'), true);
+  }
+  const code = generateRoomCode(occupied);
+  assert.match(code, /^\d{4}$/);
+  assert.equal(occupied.has(code), false);
 });

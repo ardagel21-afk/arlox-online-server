@@ -49,15 +49,15 @@ test('3. Istek sinirlandirma (soket hiz limiti ve IP join limiti + TRUST_PROXY)'
   const c2 = await connectClient(url, { headers: { 'x-forwarded-for': '198.51.100.20' } });
   try {
     // IP bazli join limiti
-    c1.sendPacket('room:join', { roomCode: 'ABCDEF' });
+    c1.sendPacket('room:join', { roomCode: '9991' });
     assert.equal((await c1.nextMessage()).payload.code, 'ROOM_NOT_FOUND');
-    c1.sendPacket('room:join', { roomCode: 'ABCDEG' });
+    c1.sendPacket('room:join', { roomCode: '9992' });
     assert.equal((await c1.nextMessage()).payload.code, 'ROOM_NOT_FOUND');
-    c1.sendPacket('room:join', { roomCode: 'ABCDEH' });
+    c1.sendPacket('room:join', { roomCode: '9993' });
     assert.equal((await c1.nextMessage()).payload.code, 'JOIN_RATE_LIMITED');
 
     // Farkli IP etkilenmemeli
-    c2.sendPacket('room:join', { roomCode: 'ABCDEF' });
+    c2.sendPacket('room:join', { roomCode: '9991' });
     assert.equal((await c2.nextMessage()).payload.code, 'ROOM_NOT_FOUND');
 
     // Soket mesaj hiz limiti (maxMsgsPerSec: 4)

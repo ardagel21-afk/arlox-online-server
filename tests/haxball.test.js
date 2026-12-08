@@ -11,7 +11,7 @@ const ASYA_HAXBALL_DIR = 'D:\\_-ARLOX-_\\Çalışmalar\\Uygulama Geliştirme\\Oy
 const haxballJsPath = path.join(ASYA_HAXBALL_DIR, 'haxball.js');
 const haxballHtmlPath = path.join(ASYA_HAXBALL_DIR, 'haxball.html');
 
-test('1. Haxball yerel oyun modlari korunuyor ve ARLOX 6 karakterli istemci entegrasyonu hazir', () => {
+test('1. Haxball yerel oyun modlari korunuyor ve ARLOX 4 rakamli istemci entegrasyonu hazir', () => {
   const haxballJs = fs.readFileSync(haxballJsPath, 'utf8');
   const haxballHtml = fs.readFileSync(haxballHtmlPath, 'utf8');
 
@@ -23,7 +23,7 @@ test('1. Haxball yerel oyun modlari korunuyor ve ARLOX 6 karakterli istemci ente
   assert.ok(haxballJs.includes('room:reconnect'));
   assert.ok(haxballJs.includes('game:input') && haxballJs.includes('game:state'));
 
-  assert.ok(haxballHtml.includes('maxlength="6"'));
+  assert.ok(haxballHtml.includes('maxlength="4"') && haxballHtml.includes('inputmode="numeric"'));
   assert.ok(haxballHtml.includes('id="online-room-code-display"'));
   assert.ok(haxballHtml.includes('id="online-room-code-input"'));
 });
@@ -39,13 +39,14 @@ test('2. Haxball-1v1 oda olusturma, katilma, yanlis kod ve dolu oda kontrolleri'
     const created = await host.nextMessage();
     assert.equal(created.type, 'room:created');
     assert.equal(created.payload.gameId, 'haxball-1v1');
-    assert.equal(created.payload.roomCode.length, 6);
+    assert.equal(created.payload.roomCode.length, 4);
+    assert.match(created.payload.roomCode, /^\d{4}$/);
 
     // Yanlis format ve bulunamayan oda
-    third.sendPacket('room:join', { roomCode: '00OI', gameId: 'haxball-1v1' });
+    third.sendPacket('room:join', { roomCode: '12AB', gameId: 'haxball-1v1' });
     assert.equal((await third.nextMessage()).payload.code, 'INVALID_ROOM_CODE');
 
-    third.sendPacket('room:join', { roomCode: 'ABCDEF', gameId: 'haxball-1v1' });
+    third.sendPacket('room:join', { roomCode: '9999', gameId: 'haxball-1v1' });
     assert.equal((await third.nextMessage()).payload.code, 'ROOM_NOT_FOUND');
 
     // Guest katilir
