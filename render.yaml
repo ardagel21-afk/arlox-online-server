@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: arlox-online-server
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: "0.0.0.0"
+      - key: TRUST_PROXY
+        value: "true"

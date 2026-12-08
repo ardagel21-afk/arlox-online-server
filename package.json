@@ -1,0 +1,17 @@
+{
+  "name": "arlox-online-server",
+  "version": "0.2.0",
+  "description": "ARLOX Online modular, game-agnostic multiplayer WebSocket server core",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

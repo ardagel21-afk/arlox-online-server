@@ -1,0 +1,9 @@
+node_modules
+tests
+backups
+YEDEK*
+.git
+.env
+.env.*
+*.md
+!README.md

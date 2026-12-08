@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+backups/
+YEDEK*
+*.bak
+*.log
+.DS_Store
